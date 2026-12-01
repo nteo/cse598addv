@@ -1,5 +1,7 @@
 **/sim/*
+**/csrc/*
 **/synth/*
+**/simv.daidir/*
 !**/sim/*.vdb
 !**/synth/compile_dc.tcl
 !**/synth/Makefile
