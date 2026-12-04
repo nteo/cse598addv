@@ -32,12 +32,6 @@ interface apb_if(input bit PCLK, PRESET_N);
 		input  PRDATA, PREADY;
 	endclocking: master_cb
 	
-	
-	clocking slave_cb @(posedge PCLK);
-		input  PADDR, PSEL, PENABLE, PWRITE, PWDATA;
-		output PRDATA, PREADY;
-	endclocking: slave_cb
-	
 	modport master(	input  PRDATA, PREADY,PRESET_N,
 					output PADDR, PSEL, PENABLE, PWRITE, PWDATA	);
 	
