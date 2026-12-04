@@ -73,7 +73,7 @@ task apb_master_monitor::run_phase(uvm_phase phase);
 		tr.addr = this.vif.master.PADDR;
 		
 		@(posedge vif.PCLK);
-		wait (this.vif.master.PENABLE === 1'b1 && this.vif.master.PREADY === 1'b1);
+		wait (this.vif.master.PSEL === 1'b1 && this.vif.master.PENABLE === 1'b1 && this.vif.master.PREADY === 1'b1);
 		
 		if(this.vif.master.PWRITE) 	
 			tr.data = this.vif.master.PWDATA; 
