@@ -77,9 +77,9 @@ class apb_matmul_poll_seq extends apb_matmul_base_seq;
 		if (st[0] === 1'b0)
 			`uvm_error(get_type_name(), $sformatf("timeout: done not set after %0d polls", polls))
 		else begin
-			`uvm_info(get_type_name(), $sformatf("done after %0d polls, STATUS=0x%0h", polls, st), UVM_LOW)
+			`uvm_info(get_type_name(), $sformatf("done after %0d polls, STATUS=0x%0b", polls, st), UVM_LOW)
 			apb_read(REG_FLAGS, st);
-			`uvm_info(get_type_name(), $sformatf("FLAGS=0x%0h", st), UVM_LOW)
+			`uvm_info(get_type_name(), $sformatf("FLAGS=0x%0b", st), UVM_LOW)
 		end
 	endtask
 endclass
