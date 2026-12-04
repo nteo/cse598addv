@@ -47,13 +47,13 @@ class apb_matmul_cfg_seq extends apb_matmul_base_seq;
 	endfunction
 
 	task body();
-        write(REG_A_TOP, base);    write(REG_A_BOT, base);
-        write(REG_B_LEFT, base);   write(REG_B_RIGHT, base);
-        write(REG_C_TOP, base);    write(REG_C_BOT, base);
-        write(REG_SA_TOP, stride);    write(REG_SA_BOT, stride);
-        write(REG_SB_LEFT, stride);   write(REG_SB_RIGHT, stride);
-        write(REG_SC_TOP, stride);    write(REG_SC_BOT, stride);
-		write(REG_CTRL, 8'h01);  // start
+        apb_write(REG_A_TOP, base);    apb_write(REG_A_BOT, base);
+        apb_write(REG_B_LEFT, base);   apb_write(REG_B_RIGHT, base);
+        apb_write(REG_C_TOP, base);    apb_write(REG_C_BOT, base);
+        apb_write(REG_SA_TOP, stride);    apb_write(REG_SA_BOT, stride);
+        apb_write(REG_SB_LEFT, stride);   apb_write(REG_SB_RIGHT, stride);
+        apb_write(REG_SC_TOP, stride);    apb_write(REG_SC_BOT, stride);
+		apb_write(REG_CTRL, 8'h01);  // start
 	endtask
 endclass
 
