@@ -1,37 +1,30 @@
+# Run from sim/.  make comp | run | verdi | clean
+export PROJECT_ROOT := $(abspath ..)
+UVM_HOME      ?= $(abspath ../../UVM)     # only used by the verilator target
+UVM_VERBOSITY ?= UVM_MEDIUM
+TEST          ?= apb_test
+EXTRA         ?=                          # e.g. make run EXTRA="+UVM_PHASE_TRACE"
 
-all: sim clean
+VCS_FLAGS = -full64 -sverilog -timescale=1ns/1ns -ntb_opts uvm \
+            -debug_access+all -kdb -lca
 
-# This compiles RTL, runs the sim and dumps its results, and opens verdi with waves
-run: compile_verdi sim waves_verdi
+comp:
+	$(VCS_HOME)/bin/vcs $(VCS_FLAGS) -f ../project.f -top testbench -l comp.log
 
-# This compiles with VCS and runs simulation
-compile_and_sim:
-	${VCS_HOME}/bin/vcs -R -full64 -sverilog -f ../project.f -debug_access+all |& tee compile_and_sim.log
+run:
+	./simv +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY) $(EXTRA) -l sim.log
 
-# This compiles with VCS
-compile:
-	${VCS_HOME}/bin/vcs -full64 -sverilog -f ../project.f -debug_access+all |& tee compile.log
+all: comp run
 
-# This compiles with VCS and also generates the database for Verdi
-compile_verdi:
-	${VCS_HOME}/bin/vcs -full64 -sverilog -f ../project.f -debug_access+all -kdb -lca  |& tee compile_verdi.log
-
-#This compiles UVM as well, but we are not using it for now
-compile_uvm:
-	${VCS_HOME}/bin/vcs -full64 -sverilog -f ../project.f -debug_access+all -ntb_opts uvm |& tee compile_uvm.log
-
-# This runs simulation
-sim:
-	./simv
-
-# This launches Verdi
 verdi:
-	$(VERDI_HOME)/bin/verdi -dbdir ./simv.daidir -nologo
+	$(VERDI_HOME)/bin/verdi -dbdir ./simv.daidir -ssf waves.vcd -nologo &
 
-# This launches Verdi with waves loaded
-waves_verdi:
-	$(VERDI_HOME)/bin/verdi -dbdir ./simv.daidir -ssf novas.fsdb -nologo
+# Verilator (keeps working; UVM options live here instead of project.f)
+verilator:
+	verilator -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC --assert --coverage --sv -j 4 \
+	  +define+UVM_NO_DPI +incdir+$(UVM_HOME) $(UVM_HOME)/uvm_pkg_all_v2020_3_1_nodpi.svh \
+	  -f ../project.f --top-module testbench --binary --trace
+	./obj_dir/Vtestbench +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY) $(EXTRA)
 
 clean:
-	\rm -rf *.log *.h  csrc DVEFiles simv.daidir simv ucli.key vcdplus.vpd *.syn *.pvl *.mr *.svf command.log *.txt novas.conf  novas.rc  verdi_config_file  verdiLog novas.fsdb novas.log novas_dump.log
-
+	rm -rf csrc simv simv.daidir ucli.key *.log *.vcd *.fsdb verdiLog obj_dir novas.* vc_hdrs.h
