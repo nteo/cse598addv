@@ -62,7 +62,6 @@ module testbench;
 	end
 	
 	initial begin
-		$fsdbDumpfile("novas.fsdb");
-		$fsdbDumpvars(0, testbench);
+		$dumpfile("waves.vcd");
 	end
 endmodule
