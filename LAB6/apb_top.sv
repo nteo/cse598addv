@@ -38,7 +38,22 @@ module apb_top #(
     input logic [AWIDTH-1:0] bram_addr_c_bottom_ext,
     output logic [MAT_MUL_SIZE*DWIDTH-1:0] bram_rdata_c_bottom_ext,
     input logic [MAT_MUL_SIZE*DWIDTH-1:0] bram_wdata_c_bottom_ext,
-    input logic [MASK_WIDTH-1:0] bram_we_c_bottom_ext
+    input logic [MASK_WIDTH-1:0] bram_we_c_bottom_ext,
+
+    // Matrix A read interface
+    output logic [AWIDTH-1:0] a_addr_top, a_addr_bottom,
+    input logic [DATA_WIDTH-1:0] a_data_top, a_data_bottom,
+    output logic a_mem_access,
+
+    // Matrix B read interface
+    output logic [AWIDTH-1:0] b_addr_left, b_addr_right,
+    input logic [DATA_WIDTH-1:0] b_data_left, b_data_right,
+    output logic b_mem_access,
+
+    // Matrix C write interface
+    output logic [AWIDTH-1:0] c_write_addr_top, c_write_addr_bottom,
+    output logic [DATA_WIDTH-1:0] c_data_out_top, c_data_out_bottom,
+    output logic c_data_available
 );
 
     logic start, done, pe_clear;
@@ -86,7 +101,22 @@ module apb_top #(
         .bram_wdata_c_top_ext(bram_wdata_c_top_ext), .bram_we_c_top_ext(bram_we_c_top_ext),
         .bram_addr_c_bottom_ext(bram_addr_c_bottom_ext), .bram_rdata_c_bottom_ext(bram_rdata_c_bottom_ext),
         .bram_wdata_c_bottom_ext(bram_wdata_c_bottom_ext), .bram_we_c_bottom_ext(bram_we_c_bottom_ext),
-        .start(start), .done(done), .flags(exception_flag)
+        .start(start), .done(done), .flags(exception_flag),
+
+        // a matmul interface
+        .a_addr_top(a_addr_top), .a_addr_bottom(a_addr_bottom), 
+        .a_data_top(a_data_top), .a_data_bottom(a_data_bottom),
+        .a_mem_access(a_mem_access),
+
+        // b matmul interface
+        .b_addr_top(b_addr_top), .b_addr_bottom(b_addr_bottom),
+        .b_data_top(b_data_top), .b_data_bottom(b_data_bottom),
+        .b_mem_access(b_mem_access),
+
+        // c matmul interface
+        .c_addr_top(c_write_addr_top), .c_addr_bottom(c_write_addr_bottom),
+        .c_data_top(c_data_top), .c_data_bottom(c_data_bottom),
+        .c_data_available(c_data_available),
     );
 
 endmodule
