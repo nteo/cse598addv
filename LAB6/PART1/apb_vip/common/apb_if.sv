@@ -76,7 +76,7 @@ interface apb_if(input bit PCLK, PRESET_N);
 		
 		 
 	property setup_to_stable_1;
-		@(posedge PCLK) disable iff (PRESET_N)
+		@(posedge PCLK) disable iff (PRESET_N == 1'b0)
 			setup_phase |=> $stable(PADDR);
 	endproperty
 	
@@ -84,7 +84,7 @@ interface apb_if(input bit PCLK, PRESET_N);
 	else $display("setup_to_stable_1", "Assertion failed");		
 	
 	property setup_to_stable_2;
-		@(posedge PCLK) disable iff (PRESET_N)
+		@(posedge PCLK) disable iff (PRESET_N == 1'b0)
 			setup_phase |=> $stable(PWDATA);
 	endproperty
 	
@@ -93,7 +93,7 @@ interface apb_if(input bit PCLK, PRESET_N);
 	
 	
 	property setup_to_stable_3;
-		@(posedge PCLK) disable iff (PRESET_N)
+		@(posedge PCLK) disable iff (PRESET_N == 1'b0)
 			setup_phase |=> $stable(PSEL);
 	endproperty
 	
@@ -102,7 +102,7 @@ interface apb_if(input bit PCLK, PRESET_N);
 		
 	
 	property write_transfer;
-		@(posedge PCLK) disable iff (PRESET_N)
+		@(posedge PCLK) disable iff (PRESET_N == 1'b0)
 			(PSEL & PWRITE & PENABLE) |-> ($stable(PWDATA) and ##[1: $] $fell(PENABLE));
 	endproperty	
 	
@@ -111,7 +111,7 @@ interface apb_if(input bit PCLK, PRESET_N);
 	
 	
 	property read_transfer;
-		@( PCLK) disable iff (PRESET_N)
+		@( PCLK) disable iff (PRESET_N == 1'b0)
 			PSEL & !PWRITE & PENABLE & PREADY & $changed(PRDATA) |-> $rose(PCLK)
 	endproperty
 	
