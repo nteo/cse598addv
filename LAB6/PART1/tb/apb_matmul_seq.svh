@@ -25,7 +25,7 @@ class apb_matmul_base_seq extends uvm_sequence#(apb_master_seq_item);
 		`uvm_info(get_type_name(), $sformatf("APB WRITE addr=0x%0h data=0x%0h", reg_addr, wdata), UVM_LOW)
 	endtask
 
-	task apb_read(bit [`ADDR_WIDTH-1:0] reg_addr, output bit [`DATA_WIDTH-1:0] rdata);
+	task apb_read(bit [`ADDR_WIDTH-1:0] reg_addr, output logic [`DATA_WIDTH-1:0] rdata);
 		apb_master_seq_item tr = apb_master_seq_item::type_id::create("rd_tr");
 		start_item(tr);
 		if (!tr.randomize() with { addr == reg_addr; apb_tr == apb_master_seq_item::READ; })
@@ -67,14 +67,14 @@ class apb_matmul_poll_seq extends apb_matmul_base_seq;
 	endfunction
 
 	task body();
-		bit [`DATA_WIDTH-1:0] st;	// st[0] is done
+		logic [`DATA_WIDTH-1:0] st;	// st[0] is done
 		int unsigned polls = 0;
 		do begin
 			apb_read(REG_STATUS, st);
 			polls++;
-		end while (!st[0] && polls < max_polls);
+		end while (st[0] === 1'b0 && polls < max_polls);
 
-		if (!st[0])
+		if (st[0] === 1'b0)
 			`uvm_error(get_type_name(), $sformatf("timeout: done not set after %0d polls", polls))
 		else begin
 			`uvm_info(get_type_name(), $sformatf("done after %0d polls, STATUS=0x%0h", polls, st), UVM_LOW)
