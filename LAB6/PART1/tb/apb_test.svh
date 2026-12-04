@@ -21,7 +21,7 @@ import uvm_pkg::*;
 
 import apb_master_pkg::*;
 `include "apb_env.svh"
-`include "apb_smoke_seq.svh"	// TODO: THIS IS A TEST SEQUENCE DELETE LATER
+`include "apb_matmul_seq.svh"
 
 class apb_test extends uvm_test;
 
@@ -70,13 +70,16 @@ endfunction
 // Task: run_phase
 // Definition: standard uvm_phase	
 task apb_test::run_phase(uvm_phase phase);
-	apb_smoke_seq seq;                 // declare before any statement
+	apb_matmul_cfg_seq cfg_seq;                 // declare before any statement
+	apb_matmul_poll_seq poll_seq;
 	super.run_phase(phase);
-	phase.raise_objection(this, "smoke test");
-	seq = apb_smoke_seq::type_id::create("seq");
-	seq.start(env.master_agent.m_sequencer);
+	phase.raise_objection(this, "matmul test");
+	cfg_seq = apb_matmul_cfg_seq::type_id::create("cfg_seq");
+	poll_seq = apb_matmul_poll_seq::type_id::create("poll_seq");
+	cfg_seq.start(env.master_agent.m_sequencer);
+	poll_seq.start(env.master_agent.m_sequencer);
 	#100ns;
-	phase.drop_objection(this, "smoke test");
+	phase.drop_objection(this, "matmul test");
 endtask	
 
 `endif
