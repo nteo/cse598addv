@@ -1,4 +1,4 @@
-# Run from sim/.  make comp | run | verdi | clean
+# Run from sim/.  `make run` compiles, simulates, then opens Verdi.
 export PROJECT_ROOT := $(abspath ..)
 UVM_HOME      ?= $(abspath ../../UVM)     # only used by the verilator target
 UVM_VERBOSITY ?= UVM_MEDIUM
@@ -10,16 +10,20 @@ VCS_FLAGS = -full64 -sverilog -timescale=1ns/1ns -ntb_opts uvm +define+VCS \
             -debug_access+all -kdb -lca \
             -P $(VERDI_PLI_DIR)/novas.tab $(VERDI_PLI_DIR)/pli.a
 
+.PHONY: comp sim run all verdi clean verilator
+
 comp:
 	$(VCS_HOME)/bin/vcs $(VCS_FLAGS) -f ../project.f -top testbench -l comp.log
 
-run:
+sim:
 	./simv +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERBOSITY) $(EXTRA) -l sim.log
 
-all: comp run
+run: comp sim verdi
+
+all: run
 
 verdi:
-	$(VERDI_HOME)/bin/verdi -dbdir ./simv.daidir -ssf waves.fsdb -nologo &
+	$(VERDI_HOME)/bin/verdi -dbdir ./simv.daidir -ssf novas.fsdb -nologo &
 
 # Verilator (keeps working; UVM options live here instead of project.f)
 verilator:
