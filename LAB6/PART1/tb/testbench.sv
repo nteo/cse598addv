@@ -61,7 +61,15 @@ module testbench;
 		run_test("apb_test");
 	end
 	
+`ifdef VCS
+	initial begin
+		$fsdbDumpfile("waves.fsdb");
+		$fsdbDumpvars(0, testbench);
+	end
+`else
 	initial begin
 		$dumpfile("waves.vcd");
+		$dumpvars(0, testbench);
 	end
+`endif
 endmodule
