@@ -41,6 +41,7 @@ class apb_test extends uvm_test;
 	extern function new(string name = "apb_test", uvm_component parent = null );
 	extern virtual function void build_phase(uvm_phase phase);
 	extern virtual task run_phase(uvm_phase phase);  
+	extern function void end_of_elaboration_phase(uvm_phase phase);
 
 
 endclass
@@ -82,4 +83,9 @@ task apb_test::run_phase(uvm_phase phase);
 	phase.drop_objection(this, "matmul test");
 endtask	
 
+// Function: end_of_elaboration_phase
+// Definition: standard uvm_phase
+function void apb_test::end_of_elaboration_phase(uvm_phase phase);
+	uvm_top.print_topology;
+endfunction
 `endif

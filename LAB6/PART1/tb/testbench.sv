@@ -72,6 +72,7 @@ module testbench;
 	
 	initial begin
 		uvm_config_db#(virtual apb_if)::set( null, "", "apb_vif", apb_if);
+		uvm_top.enable_print_topology = 1;
 		run_test("apb_test");
 	end
 	
