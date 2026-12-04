@@ -42,17 +42,17 @@ module apb_top #(
 
     // Matrix A read interface
     output logic [AWIDTH-1:0] a_addr_top, a_addr_bottom,
-    input logic [DATA_WIDTH-1:0] a_data_top, a_data_bottom,
+    input logic  [MAT_MUL_SIZE*DWIDTH-1:0] a_data_top, a_data_bottom,
     output logic a_mem_access,
 
     // Matrix B read interface
     output logic [AWIDTH-1:0] b_addr_left, b_addr_right,
-    input logic [DATA_WIDTH-1:0] b_data_left, b_data_right,
+    input logic  [MAT_MUL_SIZE*DWIDTH-1:0] b_data_left, b_data_right,
     output logic b_mem_access,
 
     // Matrix C write interface
-    output logic [AWIDTH-1:0] c_write_addr_top, c_write_addr_bottom,
-    output logic [DATA_WIDTH-1:0] c_data_out_top, c_data_out_bottom,
+    output logic [AWIDTH-1:0] c_addr_top, c_addr_bottom,
+    output logic [MAT_MUL_SIZE*DWIDTH-1:0] c_data_top, c_data_bottom,
     output logic c_data_available
 );
 
@@ -109,14 +109,14 @@ module apb_top #(
         .a_mem_access(a_mem_access),
 
         // b matmul interface
-        .b_addr_top(b_addr_top), .b_addr_bottom(b_addr_bottom),
-        .b_data_top(b_data_top), .b_data_bottom(b_data_bottom),
+        .b_addr_left(b_addr_left), .b_addr_right(b_addr_right),
+        .b_data_left(b_data_left), .b_data_right(b_data_right),
         .b_mem_access(b_mem_access),
 
         // c matmul interface
-        .c_addr_top(c_write_addr_top), .c_addr_bottom(c_write_addr_bottom),
-        .c_data_top(c_data_top), .c_data_bottom(c_data_bottom),
-        .c_data_available(c_data_available),
+        .c_write_addr_top(c_addr_top), .c_write_addr_bottom(c_addr_bottom),
+        .c_data_out_top(c_data_top), .c_data_out_bottom(c_data_bottom),
+        .c_data_available(c_data_available)
     );
 
 endmodule

@@ -51,21 +51,21 @@ module matrix_multiplication #(
 
     // Matrix A read interface
     output logic [AWIDTH-1:0] a_addr_top, a_addr_bottom,
-    input logic [DATA_WIDTH-1:0] a_data_top, a_data_bottom,
+    input logic [MAT_MUL_SIZE*DWIDTH-1:0] a_data_top, a_data_bottom,
     output logic a_mem_access,
 
     // Matrix B read interface
     output logic [AWIDTH-1:0] b_addr_left, b_addr_right,
-    input logic [DATA_WIDTH-1:0] b_data_left, b_data_right,
+    input logic [MAT_MUL_SIZE*DWIDTH-1:0] b_data_left, b_data_right,
     output logic b_mem_access,
 
     // Matrix C write interface
     output logic [AWIDTH-1:0] c_write_addr_top, c_write_addr_bottom,
-    output logic [DATA_WIDTH-1:0] c_data_out_top, c_data_out_bottom,
+    output logic [MAT_MUL_SIZE*DWIDTH-1:0] c_data_out_top, c_data_out_bottom,
     output logic c_data_available
     );
 
-    localparam int DATA_WIDTH = MAT_MUL_SIZE * DWIDTH;
+    //localparam int DATA_WIDTH = MAT_MUL_SIZE * DWIDTH;
 
     logic [AWIDTH-1:0] c_addr_top, c_addr_bottom;
     logic [3:0] state;
@@ -74,9 +74,6 @@ module matrix_multiplication #(
     logic reset;
     logic pe_reset;
     logic done_mat_mul;
-    
-    
-    
 
     assign reset = ~resetn;
     assign pe_reset = ~pe_resetn;
