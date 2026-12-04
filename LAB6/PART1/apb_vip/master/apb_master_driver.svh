@@ -82,6 +82,7 @@ task apb_master_driver::get_and_drive();
 		
 		@(negedge vif.PCLK);
 		vif.master.PSEL    <= '0;
+		vif.master.PWRITE  <= '0;
 		vif.master.PENABLE <= '0;		
 		
 		uvm_report_info("APB_MASTER_DRIVER ", $psprintf(" %s",m_apb_master_seq_item.convert2string()));
