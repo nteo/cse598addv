@@ -39,6 +39,7 @@ module testbench;
         .bram_addr_c_bottom_ext('0), .bram_rdata_c_bottom_ext(), .bram_wdata_c_bottom_ext('0), .bram_we_c_bottom_ext('0)
     );
 
+	// Reset the input RAMs to 1.0 in every matrix lane
     integer k;
     initial begin
         // The input RAMs have no reset or preload; use 1.0 in every matrix lane.
@@ -50,10 +51,12 @@ module testbench;
         end
     end
 
+	// Initialize the clock at 0
 	initial begin
 		pclk=0;
 	end
 	
+	// Reset the DUT and testbench
 	initial begin
 		presetn=0;
 		pe_resetn=0;
