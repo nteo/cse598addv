@@ -39,6 +39,17 @@ module testbench;
         .bram_addr_c_bottom_ext('0), .bram_rdata_c_bottom_ext(), .bram_wdata_c_bottom_ext('0), .bram_we_c_bottom_ext('0)
     );
 
+    integer k;
+    initial begin
+        // The input RAMs have no reset or preload; use 1.0 in every matrix lane.
+        for (k = 0; k < 8; k = k + 1) begin
+            u_top.u_matmul.matrix_a_top.memory[k] = {4{8'h30}};
+            u_top.u_matmul.matrix_a_bottom.memory[k] = {4{8'h30}};
+            u_top.u_matmul.matrix_b_left.memory[k] = {4{8'h30}};
+            u_top.u_matmul.matrix_b_right.memory[k] = {4{8'h30}};
+        end
+    end
+
 	initial begin
 		pclk=0;
 	end
