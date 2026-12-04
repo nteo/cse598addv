@@ -83,7 +83,7 @@ task apb_master_driver::get_and_drive();
 		@(negedge vif.PCLK);
 
 		if(m_apb_master_seq_item.apb_tr == apb_master_seq_item::READ)
-			vif.master.PRDATA  <= m_apb_master_seq_item.data;
+			m_apb_master_seq_item.data = vif.master.PRDATA;
 
 		vif.master.PSEL    <= '0;
 		vif.master.PENABLE <= '0;		
