@@ -47,27 +47,36 @@ module matrix_multiplication #(
     input logic [MASK_WIDTH-1:0] bram_we_c_bottom_ext,
     input logic start,
     output logic done,
-    output logic [4:0] flags
+    output logic [4:0] flags,
+
+    // Matrix A read interface
+    output logic [AWIDTH-1:0] a_addr_top, a_addr_bottom,
+    input logic [DATA_WIDTH-1:0] a_data_top, a_data_bottom,
+    output logic a_mem_access,
+
+    // Matrix B read interface
+    output logic [AWIDTH-1:0] b_addr_left, b_addr_right,
+    input logic [DATA_WIDTH-1:0] b_data_left, b_data_right,
+    output logic b_mem_access,
+
+    // Matrix C write interface
+    output logic [AWIDTH-1:0] c_write_addr_top, c_write_addr_bottom,
+    output logic [DATA_WIDTH-1:0] c_data_out_top, c_data_out_bottom,
+    output logic c_data_available
     );
 
     localparam int DATA_WIDTH = MAT_MUL_SIZE * DWIDTH;
 
+    logic [AWIDTH-1:0] c_addr_top, c_addr_bottom;
     logic [3:0] state;
     logic [3:0] output_count;
-    logic [AWIDTH-1:0] c_write_addr_top;
-    logic [AWIDTH-1:0] c_write_addr_bottom;
     logic start_mat_mul;
     logic reset;
     logic pe_reset;
     logic done_mat_mul;
-    logic c_data_available;
-
-    logic [AWIDTH-1:0] a_addr_top, a_addr_bottom;
-    logic [AWIDTH-1:0] b_addr_left, b_addr_right;
-    logic [AWIDTH-1:0] c_addr_top, c_addr_bottom;
-    logic [DATA_WIDTH-1:0] a_data_top, a_data_bottom;
-    logic [DATA_WIDTH-1:0] b_data_left, b_data_right;
-    logic [DATA_WIDTH-1:0] c_data_out_top, c_data_out_bottom;
+    
+    
+    
 
     assign reset = ~resetn;
     assign pe_reset = ~pe_resetn;
@@ -159,46 +168,46 @@ module matrix_multiplication #(
     ////////////////////////////////////////////////////////////////
     // RAM matrix A
     ////////////////////////////////////////////////////////////////
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_a_top (
-        .addr0(a_addr_top), .d0('0), .we0('0), .q0(a_data_top),
-        .addr1(bram_addr_a_top_ext), .d1(bram_wdata_a_top_ext),
-        .we1(bram_we_a_top_ext), .q1(bram_rdata_a_top_ext), .clk(clk)
-    );
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_a_bottom (
-        .addr0(a_addr_bottom), .d0('0), .we0('0), .q0(a_data_bottom),
-        .addr1(bram_addr_a_bottom_ext), .d1(bram_wdata_a_bottom_ext),
-        .we1(bram_we_a_bottom_ext), .q1(bram_rdata_a_bottom_ext), .clk(clk)
-    );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_a_top (
+    //     .addr0(a_addr_top), .d0('0), .we0('0), .q0(a_data_top),
+    //     .addr1(bram_addr_a_top_ext), .d1(bram_wdata_a_top_ext),
+    //     .we1(bram_we_a_top_ext), .q1(bram_rdata_a_top_ext), .clk(clk)
+    // );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_a_bottom (
+    //     .addr0(a_addr_bottom), .d0('0), .we0('0), .q0(a_data_bottom),
+    //     .addr1(bram_addr_a_bottom_ext), .d1(bram_wdata_a_bottom_ext),
+    //     .we1(bram_we_a_bottom_ext), .q1(bram_rdata_a_bottom_ext), .clk(clk)
+    // );
 
     ////////////////////////////////////////////////////////////////
     // RAM matrix B
     ////////////////////////////////////////////////////////////////
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_b_left (
-        .addr0(b_addr_left), .d0('0), .we0('0), .q0(b_data_left),
-        .addr1(bram_addr_b_left_ext), .d1(bram_wdata_b_left_ext),
-        .we1(bram_we_b_left_ext), .q1(bram_rdata_b_left_ext), .clk(clk)
-    );
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_b_right (
-        .addr0(b_addr_right), .d0('0), .we0('0), .q0(b_data_right),
-        .addr1(bram_addr_b_right_ext), .d1(bram_wdata_b_right_ext),
-        .we1(bram_we_b_right_ext), .q1(bram_rdata_b_right_ext), .clk(clk)
-    );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_b_left (
+    //     .addr0(b_addr_left), .d0('0), .we0('0), .q0(b_data_left),
+    //     .addr1(bram_addr_b_left_ext), .d1(bram_wdata_b_left_ext),
+    //     .we1(bram_we_b_left_ext), .q1(bram_rdata_b_left_ext), .clk(clk)
+    // );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_b_right (
+    //     .addr0(b_addr_right), .d0('0), .we0('0), .q0(b_data_right),
+    //     .addr1(bram_addr_b_right_ext), .d1(bram_wdata_b_right_ext),
+    //     .we1(bram_we_b_right_ext), .q1(bram_rdata_b_right_ext), .clk(clk)
+    // );
 
     ////////////////////////////////////////////////////////////////
     // RAM matrix C
     ////////////////////////////////////////////////////////////////
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_c_top (
-        .addr0(c_write_addr_top), .d0(c_data_out_top),
-        .we0(c_data_available ? {MASK_WIDTH{1'b1}} : '0), .q0(),
-        .addr1(bram_addr_c_top_ext), .d1(bram_wdata_c_top_ext),
-        .we1(bram_we_c_top_ext), .q1(bram_rdata_c_top_ext), .clk(clk)
-    );
-    ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_c_bottom (
-        .addr0(c_write_addr_bottom), .d0(c_data_out_bottom),
-        .we0(c_data_available ? {MASK_WIDTH{1'b1}} : '0), .q0(),
-        .addr1(bram_addr_c_bottom_ext), .d1(bram_wdata_c_bottom_ext),
-        .we1(bram_we_c_bottom_ext), .q1(bram_rdata_c_bottom_ext), .clk(clk)
-    );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_c_top (
+    //     .addr0(c_write_addr_top), .d0(c_data_out_top),
+    //     .we0(c_data_available ? {MASK_WIDTH{1'b1}} : '0), .q0(),
+    //     .addr1(bram_addr_c_top_ext), .d1(bram_wdata_c_top_ext),
+    //     .we1(bram_we_c_top_ext), .q1(bram_rdata_c_top_ext), .clk(clk)
+    // );
+    // ram #(.DWIDTH(DWIDTH), .AWIDTH(AWIDTH), .MASK_WIDTH(MASK_WIDTH)) matrix_c_bottom (
+    //     .addr0(c_write_addr_bottom), .d0(c_data_out_bottom),
+    //     .we0(c_data_available ? {MASK_WIDTH{1'b1}} : '0), .q0(),
+    //     .addr1(bram_addr_c_bottom_ext), .d1(bram_wdata_c_bottom_ext),
+    //     .we1(bram_we_c_bottom_ext), .q1(bram_rdata_c_bottom_ext), .clk(clk)
+    // );
 
     //matmul instance
     matmul_8x8 #(
@@ -226,7 +235,9 @@ module matrix_multiplication #(
         .a_addr_top(a_addr_top), .a_addr_bottom(a_addr_bottom),
         .b_addr_left(b_addr_left), .b_addr_right(b_addr_right),
         .c_addr_top(c_addr_top), .c_addr_bottom(c_addr_bottom),
-        .done_mat_mul(done_mat_mul), .c_data_available(c_data_available),
+        .done_mat_mul(done_mat_mul), 
+        .a_mem_access(a_mem_access), .b_mem_access(b_mem_access),
+        .c_data_available(c_data_available),
         .flags(flags)
     );
 

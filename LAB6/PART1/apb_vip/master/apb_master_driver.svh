@@ -24,6 +24,7 @@ class apb_master_driver extends uvm_driver#(apb_master_seq_item);
 	extern function new(string name = "apb_master_driver", uvm_component parent = null);
 	extern virtual function void build_phase(uvm_phase phase);
 	extern virtual task run_phase(uvm_phase phase);
+	extern function void end_of_elaboration_phase(uvm_phase phase);
 	extern virtual task wait_for_reset();
 	extern virtual task get_and_drive();
 	extern virtual task init_signals();
@@ -56,6 +57,13 @@ task apb_master_driver::run_phase(uvm_phase phase);
 	
 endtask
 	
+// Function: end_of_elaboration_phase
+// Definition: standard uvm_phase
+function void apb_master_driver::end_of_elaboration_phase(uvm_phase phase);
+	super.end_of_elaboration_phase(phase);
+	this.print();			// prints the component
+endfunction
+
 // Task: get_and_drive
 // Definition: this task select the transfer type
 task apb_master_driver::get_and_drive();
@@ -75,12 +83,16 @@ task apb_master_driver::get_and_drive();
 		if(m_apb_master_seq_item.apb_tr == apb_master_seq_item::WRITE)
 			vif.master.PWDATA  <= m_apb_master_seq_item.data;
 		
-		@ (posedge vif.PCLK);
+		@(posedge vif.PCLK);
 		vif.master.PENABLE <= '1;
 		
 		wait(vif.master.PREADY);	
 		
-		@ (posedge vif.PCLK);
+		@(posedge vif.PCLK);
+
+		if(m_apb_master_seq_item.apb_tr == apb_master_seq_item::READ)
+			m_apb_master_seq_item.data = vif.master.PRDATA;
+
 		vif.master.PSEL    <= '0;
 		vif.master.PENABLE <= '0;		
 		
@@ -95,6 +107,7 @@ endtask
 // Description: This class is used to wait reset signal.
 task apb_master_driver::wait_for_reset ();
 	wait(!vif.PRESET_N);	
+	wait(vif.PRESET_N);	
 endtask
 
 // Task: init_signals

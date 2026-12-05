@@ -38,6 +38,8 @@ module matmul_8x8 #(
     output logic [AWIDTH-1:0] c_addr_top,
     output logic [AWIDTH-1:0] c_addr_bottom,
     output logic done_mat_mul,
+    output logic a_mem_access,
+    output logic b_mem_access,
     output logic c_data_available,
     output logic [4:0] flags
 );
@@ -54,6 +56,8 @@ logic [MAT_MUL_SIZE*DWIDTH-1:0] a_data_out10;
 logic [MAT_MUL_SIZE*DWIDTH-1:0] c_data_out00;
 logic [MAT_MUL_SIZE*DWIDTH-1:0] c_data_out10;
 
+logic a_access00, a_access01, a_access10, a_access11;
+logic b_access00, b_access01, b_access10, b_access11;
 logic c_valid00, c_valid01, c_valid10, c_valid11;
 logic done00, done01, done10, done11;
 logic [4:0] flag00, flag01, flag10, flag11;
@@ -87,6 +91,8 @@ matmul_4x4_systolic matmul_4x4_systolic_00(
     .a_addr(a_addr_top),
     .b_addr(b_addr_left),
     .c_addr(), // Not connected to memory
+    .a_mem_access(a_access00),
+    .b_mem_access(b_access00),
     .c_data_available(c_valid00),
     .validity_mask_a_rows(4'b1111), // Tie validity_mask* values to default values
     .validity_mask_a_cols_b_rows(4'b1111),
@@ -121,6 +127,8 @@ matmul_4x4_systolic matmul_4x4_systolic_01(
     .a_addr(),
     .b_addr(b_addr_right),
     .c_addr(c_addr_top),
+    .a_mem_access(a_access01),
+    .b_mem_access(b_access01),
     .c_data_available(c_valid01),
     .validity_mask_a_rows(4'b1111), // Tie validity_mask* values to default values
     .validity_mask_a_cols_b_rows(4'b1111),
@@ -155,6 +163,8 @@ matmul_4x4_systolic matmul_4x4_systolic_10(
     .a_addr(a_addr_bottom),
     .b_addr(),
     .c_addr(), // Not connected to memory
+    .a_mem_access(a_access10),
+    .b_mem_access(b_access10),
     .c_data_available(c_valid10),
     .validity_mask_a_rows(4'b1111), // Tie validity_mask* values to default values
     .validity_mask_a_cols_b_rows(4'b1111),
@@ -189,6 +199,8 @@ matmul_4x4_systolic matmul_4x4_systolic_11(
     .a_addr(),
     .b_addr(),
     .c_addr(c_addr_bottom),
+    .a_mem_access(a_access11),
+    .b_mem_access(b_access11),
     .c_data_available(c_valid11),
     .validity_mask_a_rows(4'b1111), // Tie validity_mask* values to default values
     .validity_mask_a_cols_b_rows(4'b1111),
@@ -199,7 +211,9 @@ matmul_4x4_systolic matmul_4x4_systolic_11(
 );
 
 assign done_mat_mul = done00 & done01 & done10 & done11;
-assign c_data_available = c_valid01 | c_valid11;
+assign a_mem_access = a_access00 | a_access10; // assert an access if the left a matrices are accessed
+assign b_mem_access = b_access00 | b_access01; // assert an access if the top b matrices are accessed
+assign c_data_available = c_valid01 | c_valid11; // assert data available if the right c matrices are accessed
 assign flags = flag00 | flag01 | flag10 | flag11;
 
 endmodule

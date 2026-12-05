@@ -39,6 +39,8 @@ module matmul_4x4_systolic(
     output  logic   [AWIDTH-1:0] a_addr,
     output  logic   [AWIDTH-1:0] b_addr,
     output  logic   [AWIDTH-1:0] c_addr,
+    output  logic   a_mem_access,
+    output  logic   b_mem_access,
     output  logic   c_data_available,
     input   logic   [MASK_WIDTH-1:0] validity_mask_a_rows,
     input   logic   [MASK_WIDTH-1:0] validity_mask_a_cols_b_rows,
@@ -348,7 +350,9 @@ module systolic_data_setup(
     input   logic   [MASK_WIDTH-1:0] validity_mask_b_cols,
     input   logic   [7:0] final_mat_mul_size,
     input   logic   [7:0] a_loc,
-    input   logic   [7:0] b_loc
+    input   logic   [7:0] b_loc,
+    output  logic   a_mem_access, //flag that tells whether the matmul is trying to access memory or not
+    output  logic   b_mem_access  //flag that tells whether the matmul is trying to access memory or not
     );
 
     logic [DWIDTH-1:0] a1_data;
@@ -361,7 +365,6 @@ module systolic_data_setup(
 //////////////////////////////////////////////////////////////////////////
 // Logic to generate addresses to BRAM A
 //////////////////////////////////////////////////////////////////////////
-    logic a_mem_access; //flag that tells whether the matmul is trying to access memory or not
     
     always_ff @(posedge clk) 
     begin
@@ -437,7 +440,6 @@ module systolic_data_setup(
 //////////////////////////////////////////////////////////////////////////
 // Logic to generate addresses to BRAM B
 //////////////////////////////////////////////////////////////////////////
-    logic b_mem_access; //flag that tells whether the matmul is trying to access memory or not
 
     always_ff @(posedge clk) 
     begin

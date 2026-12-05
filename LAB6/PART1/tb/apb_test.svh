@@ -20,8 +20,8 @@ import uvm_pkg::*;
 `include "uvm_macros.svh"
 
 import apb_master_pkg::*;
-import apb_slave_pkg::*;
 `include "apb_env.svh"
+`include "apb_matmul_seq.svh"
 
 class apb_test extends uvm_test;
 
@@ -32,12 +32,8 @@ class apb_test extends uvm_test;
 	
 	// configuration object
 	apb_master_config 	m_apb_master_config;
-	apb_slave_config 	m_apb_slave_config;
 	
 	virtual apb_if vif;
-		
-	apb_master_seq master_seq;
-	apb_slave_seq  slave_seq;	
   
 	//--------------------------------------------------------------------
 	//	Methods
@@ -45,6 +41,7 @@ class apb_test extends uvm_test;
 	extern function new(string name = "apb_test", uvm_component parent = null );
 	extern virtual function void build_phase(uvm_phase phase);
 	extern virtual task run_phase(uvm_phase phase);  
+	extern function void end_of_elaboration_phase(uvm_phase phase);
 
 
 endclass
@@ -63,10 +60,8 @@ function void apb_test::build_phase(uvm_phase phase);
 	env = apb_env::type_id::create("env", this);
 	
 	m_apb_master_config = apb_master_config::type_id::create("m_apb_master_config"); 		
-	m_apb_slave_config  = apb_slave_config::type_id::create("m_apb_slave_config"); 		
 		
 	uvm_config_db#(apb_master_config)::set(null, "","apb_master_config", m_apb_master_config);
-	uvm_config_db#(apb_slave_config)::set(null, "" ,"apb_slave_config", m_apb_slave_config);
 	
 	if (!uvm_config_db#(virtual apb_if)::get(this, "", "apb_vif", vif)) begin
 		`uvm_fatal(get_full_name(), "No virtual interface specified for this test instance")
@@ -75,24 +70,23 @@ endfunction
 
 // Task: run_phase
 // Definition: standard uvm_phase	
-task apb_test::run_phase( uvm_phase phase );
+task apb_test::run_phase(uvm_phase phase);
+	apb_matmul_cfg_seq cfg_seq;                 // declare before any statement
+	apb_matmul_poll_seq poll_seq;
 	super.run_phase(phase);
-	
-	master_seq = apb_master_seq::type_id::create("master_seq");
-	slave_seq = apb_slave_seq::type_id::create("slave_seq");
-		
-	phase.raise_objection( this, "Starting apb_test run phase" );
-	
-	repeat(10) begin
-		this.randomize();
-		fork
-			master_seq.start(env.master_agent.m_sequencer);
-			slave_seq.start(env.slave_agent.m_sequencer);	
-		join
-	end
-	
+	phase.raise_objection(this, "matmul test");
+	cfg_seq = apb_matmul_cfg_seq::type_id::create("cfg_seq");
+	poll_seq = apb_matmul_poll_seq::type_id::create("poll_seq");
+	cfg_seq.start(env.master_agent.m_sequencer);
+	poll_seq.start(env.master_agent.m_sequencer);
 	#100ns;
-	phase.drop_objection( this , "Finished apb_test in run phase" );
-endtask: run_phase	
+	phase.drop_objection(this, "matmul test");
+endtask	
 
+// Function: end_of_elaboration_phase
+// Definition: standard uvm_phase
+function void apb_test::end_of_elaboration_phase(uvm_phase phase);
+	super.end_of_elaboration_phase(phase);
+	uvm_top.print_topology;	// prints the UVM topology
+endfunction
 `endif

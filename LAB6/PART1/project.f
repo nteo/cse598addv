@@ -2,14 +2,9 @@
 // UVM_HOME = the folder holding the course's packed UVM files (the repo's UVM/ folder).
 
 // ---- Options ----
-+define+UVM_NO_DPI
-+incdir+$UVM_HOME
 +incdir+$PROJECT_ROOT/apb_vip/common
 +incdir+$PROJECT_ROOT/apb_vip/master
 +incdir+$PROJECT_ROOT/tb
-
-// ---- UVM library (first) ----
-$UVM_HOME/uvm_pkg_all_v2020_3_1_nodpi.svh
 
 // ---- DUT ----
 // apb_slave first: it defines APB_ADDRWIDTH / APB_DATAWIDTH used by apb_top
