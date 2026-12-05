@@ -58,14 +58,19 @@ module testbench;
 	
 	// Check for a bug insertion
 	initial begin
-		if ($test$plusargs("+INJECT_BUG")) begin
-			$display("[TESTBENCH] bug injection enabled");
+		if ($test$plusargs("INJECT_BUG")) begin
+			$display("[TB] %0t bug injection ENABLED", $time);
 			@(posedge u_top.start);
+			$display("[TB] %0t start seen", $time);
 			repeat (5) @(posedge pclk);
 			force   u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a = 8'h00;
+			$display("[TB] %0t FORCED pe00.out_a=0 (in_a=%h)", $time,
+					u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.in_a);
 			repeat (20) @(posedge pclk);
 			release u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a;
-		end
+			$display("[TB] %0t released", $time);
+		end else
+			$display("[TB] %0t no bug injection (clean run)", $time);
 	end
 
 	// Reset the DUT and testbench
