@@ -1,0 +1,84 @@
+class matmul_test extends uvm_test;
+		`uvm_component_utils(matmul_test)
+
+		matmul_env env;
+        matmul_mem_if a_top_mem_if;
+        matmul_mem_if a_bottom_mem_if;
+        matmul_mem_if b_left_mem_if;
+        matmul_mem_if b_right_mem_if;
+        matmul_mem_if c_top_mem_if;
+        matmul_mem_if c_bottom_mem_if;
+
+        bit [7:0] mem_a [0:7][0:7];
+        bit [7:0] mem_b [0:7][0:7];
+        bit [7:0] mem_c [0:7][0:7];
+
+        function void calculate_expected();
+            foreach (mem_c[i,j]) begin
+                mem_c[i][j] = 0;
+
+                for (int k = 0; k < 8; k++) begin
+                    mem_c[i][j] += mem_a[i][k] * mem_b[k][j];
+                end
+            end
+        endfunction
+
+		function new(string name, uvm_component parent);
+			super.new(name, parent);
+		endfunction: new
+
+        function void build_phase(uvm_phase phase);
+            super.build_phase(phase);
+            env = matmul_env::type_id::create(.name("env"), .parent(this));
+
+            // Randomize input matrices with small values
+            foreach (mem_a[i,j])
+                mem_a[i][j] = $urandom_range(0, 7);
+            foreach (mem_b[i,j])
+                mem_b[i][j] = $urandom_range(0, 7);
+            
+            calculate_expected(); // calculate expected C matrix
+
+            // Calculate expected output
+            calculate_expected();
+        endfunction: build_phase
+
+        function void configure_phase(uvm_phase phase);
+            super.configure_phase(phase);
+
+            // A_TOP: rows 0-3
+            for (int i = 0; i < 8; i++) begin
+                env.a_top_agent.mem.write_word(
+                    {mem_a[3][i], mem_a[2][i],
+                    mem_a[1][i], mem_a[0][i]}, i
+                );
+            end
+
+            // A_BOTTOM: rows 4-7
+            for (int i = 0; i < 8; i++) begin
+                env.a_bottom_agent.mem.write_word(
+                    {mem_a[7][i], mem_a[6][i],
+                    mem_a[5][i], mem_a[4][i]}, i
+                );
+            end
+
+            // B_LEFT: columns 0-3
+            for (int i = 0; i < 8; i++) begin
+                env.b_left_agent.mem.write_word(
+                    {mem_b[i][3], mem_b[i][2],
+                    mem_b[i][1], mem_b[i][0]}, i
+                );
+            end
+
+            // B_RIGHT: columns 4-7
+            for (int i = 0; i < 8; i++) begin
+                env.b_right_agent.mem.write_word(
+                    {mem_b[i][7], mem_b[i][6],
+                    mem_b[i][5], mem_b[i][4]}, i
+                );
+            end
+        endfunction: configure_phase
+
+		task run_phase(uvm_phase phase);
+		endtask: run_phase
+endclass: matmul_test

@@ -1,6 +1,6 @@
 interface matmul_mem_if #(
     parameter int AWIDTH = 10,
-    parameter int DATA_WIDTH = 8
+    parameter int DATA_WIDTH = 32
 );
     logic clk;
     logic rstn;
