@@ -24,6 +24,7 @@ class apb_master_driver extends uvm_driver#(apb_master_seq_item);
 	extern function new(string name = "apb_master_driver", uvm_component parent = null);
 	extern virtual function void build_phase(uvm_phase phase);
 	extern virtual task run_phase(uvm_phase phase);
+	extern function void end_of_elaboration_phase(uvm_phase phase);
 	extern virtual task wait_for_reset();
 	extern virtual task get_and_drive();
 	extern virtual task init_signals();
