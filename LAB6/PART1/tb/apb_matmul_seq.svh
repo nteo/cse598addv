@@ -21,6 +21,7 @@ class apb_matmul_base_seq extends uvm_sequence#(apb_master_seq_item);
 		if (!tr.randomize() with { addr == reg_addr; data == wdata;
 		                           apb_tr == apb_master_seq_item::WRITE; })
 			`uvm_fatal(get_type_name(), "randomize failed")
+		tr.print();
 		finish_item(tr);
 		`uvm_info(get_type_name(), $sformatf("APB WRITE addr=0x%0h data=0x%0h", reg_addr, wdata), UVM_LOW)
 	endtask
@@ -30,6 +31,7 @@ class apb_matmul_base_seq extends uvm_sequence#(apb_master_seq_item);
 		start_item(tr);
 		if (!tr.randomize() with { addr == reg_addr; apb_tr == apb_master_seq_item::READ; })
 			`uvm_fatal(get_type_name(), "randomize failed")
+		tr.print();
 		finish_item(tr);                  // driver fills tr.data from PRDATA
 		rdata = tr.data;
 		`uvm_info(get_type_name(), $sformatf("APB READ  addr=0x%0h data=0x%0h", reg_addr, rdata), UVM_LOW)

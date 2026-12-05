@@ -88,6 +88,5 @@ endtask
 function void apb_test::end_of_elaboration_phase(uvm_phase phase);
 	super.end_of_elaboration_phase(phase);
 	uvm_top.print_topology;	// prints the UVM topology
-	this.print();			// prints the component
 endfunction
 `endif
