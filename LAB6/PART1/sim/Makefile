@@ -6,9 +6,8 @@ TEST          ?= apb_test
 EXTRA         ?=                          # e.g. make run EXTRA="+UVM_PHASE_TRACE"
 
 VERDI_PLI_DIR ?= $(VERDI_HOME)/share/PLI/VCS/linux64
-VCS_FLAGS = -full64 -sverilog -timescale=1ns/1ns -ntb_opts uvm +define+VCS \
-            -debug_access+all -kdb -lca \
-            -P $(VERDI_PLI_DIR)/novas.tab $(VERDI_PLI_DIR)/pli.a
+VCS_FLAGS = -full64 -sverilog -timescale=1ns/1ns -ntb_opts uvm \
+            -debug_access+all -kdb -lca
 
 .PHONY: comp sim run all verdi clean verilator
 

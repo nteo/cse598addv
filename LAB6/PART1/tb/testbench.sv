@@ -76,8 +76,10 @@ module testbench;
 		run_test("apb_test");
 	end
 	
+	`ifdef VCS
 	initial begin
 		$fsdbDumpfile("novas.fsdb");
 		$fsdbDumpvars(0, testbench);
 	end
+	`endif
 endmodule
