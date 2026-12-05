@@ -66,6 +66,7 @@ module testbench;
 
 		// Inject a bug into the PE if the +INJECT_BUG argument is specified on the command line.
 		if ($test$plusargs("INJECT_BUG")) begin
+			`uvm_info("TESTBENCH", "Injecting a bug into the PE", UVM_LOW);
 			@(posedge u_top.start);
 			repeat (5) @(posedge pclk);          // data is flowing through the PE by now
 			force u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a = 8'h00;
