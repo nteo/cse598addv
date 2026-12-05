@@ -72,8 +72,8 @@ module testbench;
 	
 	initial begin
 		uvm_config_db#(virtual apb_if)::set( null, "", "apb_vif", apb_if);
+		`uvm_info("[TESTBENCH]", "Simulation started (this message only appears when UVM_VERBOSITY=UVM_HIGH)", UVM_HIGH);
 		run_test("apb_test");
-		`uvm_info("testbench", "Simulation complete (this message only appears when UVM_VERBOSITY=UVM_HIGH)", UVM_HIGH);
 	end
 	
 	initial begin
