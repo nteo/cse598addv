@@ -1,0 +1,52 @@
+# Lab 6 - Part 1: APB Master Agent
+
+# Setup
+1. Swap to tcsh
+```
+   %tcsh
+```
+2. Swap to the Part 1 directory (the folder that contains `env.cshrc` and `project.f`)
+```
+   %cd <PART1>
+```
+3. Source env for Synopsys tools (also sets `$PROJECT_ROOT` to this directory)
+```
+   % source env.cshrc
+```
+
+# Sim
+First,
+```
+   %cd <PART1>
+```
+1. To compile, run simulation, and open Verdi waveforms:
+```
+   % cd sim
+   % make run
+```
+2. Or one step at a time:
+```
+   % make comp        (compile, log: comp.log)
+   % make sim         (simulate, log: sim.log, waves: novas.fsdb)
+   % make verdi       (open waveforms)
+   % make clean
+```
+3. Options:
+```
+   % make sim UVM_VERBOSITY=UVM_HIGH
+   % make sim EXTRA="+UVM_PHASE_TRACE"
+```
+
+# Testbench structure
+```
+testbench (module)
+ |-- apb_if (virtual interface, given to UVM via uvm_config_db "apb_vif")
+ |-- apb_top (DUT)
+ `-- run_test("apb_test")
+       apb_test
+        `-- apb_env
+             `-- apb_master_agent
+                  |-- apb_master_sequencer <-- apb_matmul_cfg_seq, apb_matmul_poll_seq
+                  |-- apb_master_driver   --> apb_if --> DUT APB port
+                  `-- apb_master_monitor
+```

@@ -1,0 +1,61 @@
+# Lab 6 - Part 3: Checker/Assertion Reuse and Error Injection
+
+The testbench, DUT and APB master agent are the same as Part 1 (see the Part 1 README for the testbench structure, sequences and VIP changes). The new pieces are `assertions/` and the bug injection in `tb/testbench.sv`.
+
+# Setup
+1. Swap to tcsh
+```
+   %tcsh
+```
+2. Swap to the Part 3 directory (the folder that contains `env.cshrc` and `project.f`)
+```
+   %cd <PART3>
+```
+3. Source env for Synopsys tools (also sets `$PROJECT_ROOT` to this directory)
+```
+   % source env.cshrc
+```
+
+# Sim
+First,
+```
+   %cd <PART3>
+```
+1. To compile, run simulation, and open Verdi waveforms (clean run, no bug):
+```
+   % cd sim
+   % make run
+```
+2. To run with the PE bug injected:
+```
+   % make comp
+   % make sim EXTRA="+INJECT_BUG_PE"
+   % make verdi
+```
+3. To run with the TOP bug injected:
+```
+   % make comp
+   % make sim EXTRA="+INJECT_BUG_TOP"
+   % make verdi
+```
+4. Other targets:
+```
+   % make comp        (compile, log: comp.log)
+   % make sim         (simulate, log: sim.log, waves: novas.fsdb)
+   % make verdi       (open waveforms)
+   % make clean
+```
+The testbench prints a `[TB]` line saying whether injection is enabled. Assertion failures appear in `sim.log` as `Error` lines naming the assertion (for example `...pe00.u_pe_props.a_pass`).
+
+# Files
+| Path | Contents |
+|---|---|
+| `assertions/pe_props.sv` | PE-level assertions, bound to `processing_element` |
+| `assertions/top_props.sv` | Top-level assertions, bound to `matmul_8x8` |
+| `tb/testbench.sv` | Testbench top, with the optional bug injection |
+| `tb/apb_test.svh`, `tb/apb_env.svh`, `tb/apb_matmul_seq.svh` | Same UVM test, env and sequences as Part 1 |
+| `tb/apb_matmul_tb.sv` | Lab 3 testbench, reference only (not compiled) |
+| `apb_vip/` | APB master agent (modified, as in Part 1) |
+| `rtl/` | DUT (as in Part 1) |
+| `project.f` | File list; the two assertion files come after the DUT and VIP and before `tb/testbench.sv` |
+| `sim/Makefile`, `sim/apb_signal.rc`, `env.cshrc` | Build and tool setup |
