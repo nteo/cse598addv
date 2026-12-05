@@ -1,11 +1,6 @@
 class matmul_env extends uvm_env;
 	`uvm_component_utils(matmul_env)
 
-    import matmul_pkg::*;
-    import apb_master_pkg::*;
-    `include "apb_env.svh"
-    `include "apb_matmul_seq.svh"
-
     apb_master_agent  master_agent;
 	matmul_agent a_top_agent;
     matmul_agent a_bottom_agent;

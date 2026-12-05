@@ -21,9 +21,10 @@ $PROJECT_ROOT/apb_top.sv
 
 // Include UVM testbench
 $PROJECT_ROOT/tb/matmul_pkg.sv
-$PROJECT_ROOT/tb/matmul_agent.sv
+$PROJECT_ROOT/tb/matmul_memory.sv
 $PROJECT_ROOT/tb/matmul_sequencer.sv
 $PROJECT_ROOT/tb/matmul_driver.sv
+$PROJECT_ROOT/tb/matmul_agent.sv
 $PROJECT_ROOT/tb/matmul_env.sv
 $PROJECT_ROOT/tb/matmul_test.sv
 $PROJECT_ROOT/tb/matmul_tb.sv
