@@ -56,6 +56,18 @@ module testbench;
 		pclk=0;
 	end
 	
+	// Check for a bug insertion
+	initial begin
+		if ($test$plusargs("+INJECT_BUG")) begin
+			$display("[TESTBENCH] bug injection enabled");
+			@(posedge u_top.start);
+			repeat (5) @(posedge pclk);
+			force   u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a = 8'h00;
+			repeat (20) @(posedge pclk);
+			release u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a;
+		end
+	end
+
 	// Reset the DUT and testbench
 	initial begin
 		presetn=0;
@@ -63,17 +75,6 @@ module testbench;
 		#55; 
 		presetn=1;
 		pe_resetn=1;
-
-		// Inject a bug into the PE if the +INJECT_BUG argument is specified on the command line.
-		if ($test$plusargs("INJECT_BUG")) begin
-			`uvm_info("TESTBENCH", "Injecting a bug into the PE", UVM_LOW);
-			@(posedge u_top.start);
-			repeat (5) @(posedge pclk);          // data is flowing through the PE by now
-			force u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a = 8'h00;
-			repeat (20) @(posedge pclk);
-			release u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a;
-		end
-
 	end	
 
 	//Generate a clock
@@ -87,8 +88,10 @@ module testbench;
 		run_test("apb_test");
 	end
 	
+	`ifdef VCS
 	initial begin
 		$fsdbDumpfile("novas.fsdb");
 		$fsdbDumpvars(0, testbench);
 	end
+	`endif
 endmodule
