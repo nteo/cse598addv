@@ -56,6 +56,13 @@ task apb_master_driver::run_phase(uvm_phase phase);
 	
 endtask
 	
+// Function: end_of_elaboration_phase
+// Definition: standard uvm_phase
+function void apb_master_driver::end_of_elaboration_phase(uvm_phase phase);
+	super.end_of_elaboration_phase(phase);
+	this.print();			// prints the component
+endfunction
+
 // Task: get_and_drive
 // Definition: this task select the transfer type
 task apb_master_driver::get_and_drive();
