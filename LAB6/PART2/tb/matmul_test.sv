@@ -23,6 +23,52 @@ class matmul_test extends uvm_test;
             end
         endfunction
 
+        function void check_results();
+            bit [31:0] expected_word;
+            bit [31:0] actual_word;
+            bit [7:0] expected_value;
+            bit [7:0] actual_value;
+            int errors = 0;
+
+            // Check C_TOP: rows 0-3
+            for (int i = 0; i < 8; i++) begin
+                expected_word = {
+                    mem_c[3][i], mem_c[2][i],
+                    mem_c[1][i], mem_c[0][i]
+                };
+
+                actual_word = env.c_top_agent.mem.mem[i];
+                if (actual_word !== expected_word) begin
+                    `uvm_error("MATMUL_CHECK",
+                        $sformatf("C_TOP mismatch at address %0d: expected=0x%08h actual=0x%08h",
+                                i, expected_word, actual_word))
+                    errors++;
+                end
+            end
+
+            // Check C_BOTTOM: rows 4-7
+            for (int i = 0; i < 8; i++) begin
+                expected_word = {
+                    mem_c[7][i], mem_c[6][i],
+                    mem_c[5][i], mem_c[4][i]
+                };
+
+                actual_word = env.c_bottom_agent.mem.mem[i];
+                if (actual_word !== expected_word) begin
+                    `uvm_error("MATMUL_CHECK",
+                        $sformatf("C_BOTTOM mismatch at address %0d: expected=0x%08h actual=0x%08h",
+                                i, expected_word, actual_word))
+                    errors++;
+                end
+            end
+
+            if (errors == 0)
+                `uvm_info("MATMUL_CHECK", "All Matrix C results match expected values!", UVM_LOW)
+            else
+                `uvm_error("MATMUL_CHECK",
+                    $sformatf("Matrix multiplication failed with %0d mismatches", errors))
+        endfunction
+
 		function new(string name, uvm_component parent);
 			super.new(name, parent);
 		endfunction: new
@@ -36,15 +82,13 @@ class matmul_test extends uvm_test;
                 mem_a[i][j] = $urandom_range(0, 7);
             foreach (mem_b[i,j])
                 mem_b[i][j] = $urandom_range(0, 7);
-            
-            calculate_expected(); // calculate expected C matrix
 
             // Calculate expected output
             calculate_expected();
         endfunction: build_phase
 
-        function void configure_phase(uvm_phase phase);
-            super.configure_phase(phase);
+        function void end_of_elaboration_phase(uvm_phase phase);
+            super.end_of_elaboration_phase(phase);
 
             // A_TOP: rows 0-3
             for (int i = 0; i < 8; i++) begin
@@ -80,5 +124,30 @@ class matmul_test extends uvm_test;
         endfunction: configure_phase
 
 		task run_phase(uvm_phase phase);
+            apb_matmul_cfg_seq apb_cfg_seq;
+            apb_matmul_poll_seq apb_poll_seq;
+            super.run_phase(phase);
+			phase.raise_objection(.obj(this));
+				apb_cfg_seq = apb_matmul_cfg_seq::type_id::create(.name("apb_cfg_seq"), .contxt(get_full_name()));
+                a_top_agent_seq = matmul_sequence::type_id::create(.name("a_top_agent_seq"), .contxt(get_full_name()));
+                a_bottom_agent_seq = matmul_sequence::type_id::create(.name("a_bottom_agent_seq"), .contxt(get_full_name()));
+                b_left_agent_seq = matmul_sequence::type_id::create(.name("b_left_agent_seq"), .contxt(get_full_name()));
+                b_right_agent_seq = matmul_sequence::type_id::create(.name("b_right_agent_seq"), .contxt(get_full_name()));
+                c_top_agent_seq = matmul_sequence::type_id::create(.name("c_top_agent_seq"), .contxt(get_full_name()));
+                c_bottom_agent_seq = matmul_sequence::type_id::create(.name("c_bottom_agent_seq"), .contxt(get_full_name()));
+                apb_poll_seq = apb_matmul_poll_seq::type_id::create(.name("apb_poll_seq"), .contxt(get_full_name()));
+
+                apb_cfg_seq.start(env.master_agent.m_sequencer);
+                fork
+                    a_top_agent_seq.start(env.a_top_agent.seqr);
+                    a_bottom_agent_seq.start(env.a_bottom_agent.seqr);
+                    b_left_agent_seq.start(env.b_left_agent.seqr);
+                    b_right_agent_seq.start(env.b_right_agent.seqr);
+                    c_top_agent_seq.start(env.c_top_agent.seqr);
+                    c_bottom_agent_seq.start(env.c_bottom_agent.seqr);
+                join_none
+                apb_poll_seq.start(env.master_agent.m_sequencer);
+                check_results();
+			phase.drop_objection(.obj(this));
 		endtask: run_phase
 endclass: matmul_test

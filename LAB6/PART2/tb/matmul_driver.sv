@@ -13,8 +13,8 @@ class matmul_driver extends uvm_driver#(matmul_transaction);
 
 	function void build_phase(uvm_phase phase);
 		super.build_phase(phase);
-
-	    if (!uvm_resource_db#(virtual matmul_mem_if)::read_by_name(.scope("ifs"), .name("matmul_mem_if"), .val(vif)))
+        memory = matmul_memory::type_id::create("memory");
+	    if (!uvm_resource_db#(virtual matmul_mem_if)::read_by_name(.scope(get_full_name()), .name("matmul_mem_if"), .val(vif)))
             `uvm_fatal("MATMUL_DRIVER", "Could not find matmul interface")
 	endfunction: build_phase
 
