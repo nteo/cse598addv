@@ -10,7 +10,7 @@ compile_and_sim:
 
 # This compiles with VCS
 compile:
-	${VCS_HOME}/bin/vcs -full64 -sverilog -f ../project.f -debug_access+all |& tee compile.log
+	${VCS_HOME}/bin/vcs -full64 -sverilog -timescale=1ns/1ps -ntb_opts uvm-1.2 -f ../project.f -debug_access+all |& tee compile.log
 
 # This compiles with VCS and also generates the database for Verdi
 compile_verdi:

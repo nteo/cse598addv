@@ -1,5 +1,4 @@
 package matmul_pkg;
-
     import uvm_pkg::*;
     `include "uvm_macros.svh"
 
@@ -12,9 +11,9 @@ package matmul_pkg;
         WRITE
     } matmul_mode_t;
 
+    `include "matmul_agent.sv"
     `include "matmul_sequencer.sv"
     `include "matmul_driver.sv"
-    `include "matmul_agent.sv"
     `include "matmul_env.sv"
     `include "matmul_test.sv"
 

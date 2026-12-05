@@ -1,8 +1,6 @@
 class matmul_driver extends uvm_driver#(matmul_transaction);
 	`uvm_component_utils(matmul_driver)
 
-    import matmul_pkg::*;
-
 	virtual matmul_mem_if vif;
     matmul_memory memory;
     matmul_mode_t mode;
