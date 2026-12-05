@@ -58,8 +58,8 @@ module testbench;
 	
 	// Check for a bug insertion
 	initial begin
-		if ($test$plusargs("INJECT_BUG")) begin
-			$display("[TB] %0t bug injection ENABLED", $time);
+		if ($test$plusargs("INJECT_BUG_PE")) begin
+			$display("[TB] %0t PE bug injection ENABLED", $time);
 			@(posedge u_top.start);
 			$display("[TB] %0t start seen", $time);
 			repeat (5) @(posedge pclk);
@@ -68,9 +68,22 @@ module testbench;
 					u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.in_a);
 			repeat (20) @(posedge pclk);
 			release u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a;
-			$display("[TB] %0t released", $time);
+			$display("[TB] %0t pe00.out_a released", $time);
 		end else
-			$display("[TB] %0t no bug injection (clean run)", $time);
+			$display("[TB] %0t no PE bug injection", $time);
+	
+		if ($test$plusargs("INJECT_BUG_TOP")) begin
+			$display("[TB] %0t TOP bug injection ENABLED", $time);
+			@(posedge u_top.start);
+			$display("[TB] %0t start seen", $time);
+			repeat (5) @(posedge pclk);
+			force   u_top.u_matmul.u_matmul_8x8.c_data_available = 1'b1;
+			$display("[TB] %0t FORCED c_data_available=1", $time);
+			repeat (20) @(posedge pclk);
+			release u_top.u_matmul.u_matmul_8x8.c_data_available;
+			$display("[TB] %0t c_data_available released", $time);
+		end else
+			$display("[TB] %0t no TOP bug injection", $time);
 	end
 
 	// Reset the DUT and testbench
@@ -97,6 +110,7 @@ module testbench;
 	initial begin
 		$fsdbDumpfile("novas.fsdb");
 		$fsdbDumpvars(0, testbench);
+		$fsdbDumpSVA(0, testbench);
 	end
 	`endif
 endmodule
