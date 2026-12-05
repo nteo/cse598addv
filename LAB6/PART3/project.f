@@ -2,14 +2,9 @@
 // UVM_HOME = the folder holding the course's packed UVM files (the repo's UVM/ folder).
 
 // ---- Options ----
-+define+UVM_NO_DPI
-+incdir+$UVM_HOME
 +incdir+$PROJECT_ROOT/apb_vip/common
 +incdir+$PROJECT_ROOT/apb_vip/master
 +incdir+$PROJECT_ROOT/tb
-
-// ---- UVM library (first) ----
-$UVM_HOME/uvm_pkg_all_v2020_3_1_nodpi.svh
 
 // ---- DUT ----
 // apb_slave first: it defines APB_ADDRWIDTH / APB_DATAWIDTH used by apb_top
@@ -39,6 +34,10 @@ $PROJECT_ROOT/rtl/FP8/fp8_mul/fp8_mul.sv
 $PROJECT_ROOT/apb_vip/common/apb_if.sv
 $PROJECT_ROOT/apb_vip/common/apb_common_pkg.sv
 $PROJECT_ROOT/apb_vip/master/apb_master_pkg.sv
+
+// ---- ASSERTIONS ----
+$PROJECT_ROOT/assertions/pe_props.sv
+$PROJECT_ROOT/assertions/top_props.sv
 
 // ---- Testbench top (last). It `includes apb_test.svh, which includes apb_env.svh ----
 $PROJECT_ROOT/tb/testbench.sv

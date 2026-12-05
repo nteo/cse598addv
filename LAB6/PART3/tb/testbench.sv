@@ -63,6 +63,16 @@ module testbench;
 		#55; 
 		presetn=1;
 		pe_resetn=1;
+
+		// Inject a bug into the PE if the +INJECT_BUG argument is specified on the command line.
+		if ($test$plusargs("INJECT_BUG")) begin
+			@(posedge u_top.start);
+			repeat (5) @(posedge pclk);          // data is flowing through the PE by now
+			force u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a = 8'h00;
+			repeat (20) @(posedge pclk);
+			release u_top.u_matmul.u_matmul_8x8.matmul_4x4_systolic_00.u_systolic_pe_matrix.pe00.out_a;
+		end
+
 	end	
 
 	//Generate a clock
