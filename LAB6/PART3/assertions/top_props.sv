@@ -19,9 +19,9 @@ module top_props(
         $rose(start) |-> $past(ctrl_start_wr))
         else $error("%m: start rose without a CTRL write");
 
-    // Prop 3: done rises 18 cycles after start rises
+    // Prop 3: done rises 40 cycles after start rises
     done_latency: assert property (@(posedge clk) disable iff (!resetn)
-        $rose(done) |-> $past($rose(start), 18))
+        $rose(done) |-> $past($rose(start), 40))
         else $error("%m: done not 18 cycles after start");
 
     // Prop 4: reset clears done
