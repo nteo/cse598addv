@@ -38,6 +38,7 @@ $PROJECT_ROOT/apb_vip/master/apb_master_pkg.sv
 // ---- ASSERTIONS ----
 $PROJECT_ROOT/assertions/pe_props.sv
 $PROJECT_ROOT/assertions/top_props.sv
+$PROJECT_ROOT/assertions/bindings.sv
 
 // ---- Testbench top (last). It `includes apb_test.svh, which includes apb_env.svh ----
 $PROJECT_ROOT/tb/testbench.sv

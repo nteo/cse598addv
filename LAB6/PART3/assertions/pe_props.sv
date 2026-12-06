@@ -20,4 +20,3 @@ module pe_props(
   rst_c: assert property (@(posedge clk) reset |=> (out_c == 8'h0 && flag == 5'h0))
     else $error("PE %m: out_c/flag not 0 after reset");
 endmodule
-bind processing_element pe_props u_pe_props(.*);
