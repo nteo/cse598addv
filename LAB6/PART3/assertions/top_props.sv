@@ -1,24 +1,30 @@
-// Top-level (matmul_8x8) assertions.
+// Top-level (apb_top) assertions.
 module top_props(
-    input logic clk, reset, start_mat_mul, c_data_available, done_mat_mul);
+    input logic        clk, resetn,
+    input logic        PSEL, PENABLE, PWRITE,
+    input logic [7:0]  PADDR,
+    input logic [15:0] PWDATA,
+    input logic        PREADY,
+    input logic        start, done);
 
-    // Prop 1: c_data_available first rises exactly 27 cycles after start rose
-    c_latency: assert property (@(posedge clk) disable iff (reset)
-        $rose(c_data_available) |-> $past($rose(start_mat_mul), 27))
-        else $error("%m: c_data_available not 27 cycles after start");
+    // APB write to CTRL (0x00) with bit 0 set, in the access phase
+    wire ctrl_start_wr = PSEL && PENABLE && PWRITE && (PADDR == 8'h00) && PWDATA[0];
 
-    // Prop 2: done rises exactly 18 cycles after start rose
-    done_latency: assert property (@(posedge clk) disable iff (reset)
-        $rose(done_mat_mul) |-> $past($rose(start_mat_mul), 18))
-        else $error("%m: done not 18 cycles after start");
+    // Prop 1: slave always ready (this DUT has no wait states)
+    a_pready: assert property (@(posedge clk) disable iff (!resetn) PREADY)
+        else $error("%m: PREADY dropped");
 
-    // Prop 3: dropping start deasserts c_data_available on the next cycle
-    start_drop: assert property (@(posedge clk) disable iff (reset)
-        $fell(start_mat_mul) |=> !c_data_available)
-        else $error("%m: c_data_available stuck after start dropped");
+    // Prop 2: start only ever comes from an APB write to CTRL
+    a_start_from_apb: assert property (@(posedge clk) disable iff (!resetn)
+        $rose(start) |-> $past(ctrl_start_wr))
+        else $error("%m: start rose without a CTRL write");
 
-    // Prop 4: reset deasserts c_data_available
-    rst_c_avail: assert property (@(posedge clk) reset |=> !c_data_available)
-        else $error("%m: c_data_available high after reset");
+    // Prop 3: done rises 39 cycles after start rises
+    done_latency: assert property (@(posedge clk) disable iff (!resetn)
+        $rose(done) |-> $past($rose(start), 39))
+        else $error("%m: done not 39 cycles after start");
+
+    // Prop 4: reset clears done
+    rst_done: assert property (@(posedge clk) !resetn |=> !done)
+        else $error("%m: done high after reset");
 endmodule
-bind matmul_8x8 top_props u_top_props(.*);

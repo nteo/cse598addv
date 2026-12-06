@@ -77,11 +77,11 @@ module testbench;
 			@(posedge u_top.start);
 			$display("[TB] %0t start seen", $time);
 			repeat (5) @(posedge pclk);
-			force   u_top.u_matmul.u_matmul_8x8.c_data_available = 1'b1;
-			$display("[TB] %0t FORCED c_data_available=1", $time);
+			force   u_top.done = 1'b0;
+			$display("[TB] %0t FORCED done=0", $time);
 			repeat (20) @(posedge pclk);
-			release u_top.u_matmul.u_matmul_8x8.c_data_available;
-			$display("[TB] %0t c_data_available released", $time);
+			release u_top.done;
+			$display("[TB] %0t done released", $time);
 		end else
 			$display("[TB] %0t no TOP bug injection", $time);
 	end
@@ -113,4 +113,9 @@ module testbench;
 		$fsdbDumpSVA(0, testbench);
 	end
 	`endif
+
+	// Kill unfinished asserts
+	final begin
+		$assertkill;
+	end
 endmodule
