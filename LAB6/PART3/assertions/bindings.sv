@@ -1,7 +1,7 @@
 // All the bindings for top_props and pe_props are stored here
 
 // Top-level assertions (top_props.sv); port names match apb_top signals
-bind apb_top top_props u_top_props(.*, .c_data_available(u_matmul.u_matmul_8x8.c_data_available));
+bind apb_top top_props u_top_props(.*);
 
 // PE-level assertions (pe_props.sv)
 // One bind per PE, 4 blocks x 16 PEs = 64 (I want to cry...)
