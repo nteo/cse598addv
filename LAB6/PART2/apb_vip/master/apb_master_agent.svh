@@ -51,7 +51,7 @@ function void apb_master_agent::build_phase(uvm_phase phase);
 	
 	// get configuration object
 	if (m_cfg == null) begin
-		if (!uvm_config_db#(apb_master_config)::get(this, "*", "apb_master_config", m_cfg))
+		if (!uvm_config_db#(apb_master_config)::get(this, "", "apb_master_config", m_cfg))
 			`uvm_warning(get_full_name(), "Config not set for master agent, using default is_active field")
 	end	
 	

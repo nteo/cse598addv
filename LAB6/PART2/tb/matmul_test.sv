@@ -2,12 +2,12 @@ class matmul_test extends uvm_test;
 		`uvm_component_utils(matmul_test)
 
 		matmul_env env;
-        matmul_mem_if a_top_mem_if;
-        matmul_mem_if a_bottom_mem_if;
-        matmul_mem_if b_left_mem_if;
-        matmul_mem_if b_right_mem_if;
-        matmul_mem_if c_top_mem_if;
-        matmul_mem_if c_bottom_mem_if;
+        virtual matmul_mem_if a_top_mem_if;
+        virtual matmul_mem_if a_bottom_mem_if;
+        virtual matmul_mem_if b_left_mem_if;
+        virtual matmul_mem_if b_right_mem_if;
+        virtual matmul_mem_if c_top_mem_if;
+        virtual matmul_mem_if c_bottom_mem_if;
 
         bit [7:0] mem_a [0:7][0:7];
         bit [7:0] mem_b [0:7][0:7];
@@ -37,7 +37,7 @@ class matmul_test extends uvm_test;
                     mem_c[1][i], mem_c[0][i]
                 };
 
-                actual_word = env.c_top_agent.mem.mem[i];
+                actual_word = env.c_top_agent.drvr.memory.mem[(i + 4) % 8];
                 if (actual_word !== expected_word) begin
                     `uvm_error("MATMUL_CHECK",
                         $sformatf("C_TOP mismatch at address %0d: expected=0x%08h actual=0x%08h",
@@ -53,7 +53,7 @@ class matmul_test extends uvm_test;
                     mem_c[5][i], mem_c[4][i]
                 };
 
-                actual_word = env.c_bottom_agent.mem.mem[i];
+                actual_word = env.c_bottom_agent.drvr.memory.mem[(i + 4) % 8];
                 if (actual_word !== expected_word) begin
                     `uvm_error("MATMUL_CHECK",
                         $sformatf("C_BOTTOM mismatch at address %0d: expected=0x%08h actual=0x%08h",
@@ -92,7 +92,7 @@ class matmul_test extends uvm_test;
 
             // A_TOP: rows 0-3
             for (int i = 0; i < 8; i++) begin
-                env.a_top_agent.mem.write_word(
+                env.a_top_agent.drvr.memory.write_word(
                     {mem_a[3][i], mem_a[2][i],
                     mem_a[1][i], mem_a[0][i]}, i
                 );
@@ -100,7 +100,7 @@ class matmul_test extends uvm_test;
 
             // A_BOTTOM: rows 4-7
             for (int i = 0; i < 8; i++) begin
-                env.a_bottom_agent.mem.write_word(
+                env.a_bottom_agent.drvr.memory.write_word(
                     {mem_a[7][i], mem_a[6][i],
                     mem_a[5][i], mem_a[4][i]}, i
                 );
@@ -108,7 +108,7 @@ class matmul_test extends uvm_test;
 
             // B_LEFT: columns 0-3
             for (int i = 0; i < 8; i++) begin
-                env.b_left_agent.mem.write_word(
+                env.b_left_agent.drvr.memory.write_word(
                     {mem_b[i][3], mem_b[i][2],
                     mem_b[i][1], mem_b[i][0]}, i
                 );
@@ -116,16 +116,28 @@ class matmul_test extends uvm_test;
 
             // B_RIGHT: columns 4-7
             for (int i = 0; i < 8; i++) begin
-                env.b_right_agent.mem.write_word(
+                env.b_right_agent.drvr.memory.write_word(
                     {mem_b[i][7], mem_b[i][6],
                     mem_b[i][5], mem_b[i][4]}, i
                 );
             end
-        endfunction: configure_phase
+	    `uvm_info("MEM_INIT", $sformatf(
+	    "A_TOP[6]=%08h A_BOTTOM[2]=%08h B_LEFT[6]=%08h B_RIGHT[2]=%08h",
+	    env.a_top_agent.drvr.memory.mem[6],
+	    env.a_bottom_agent.drvr.memory.mem[2],
+	    env.b_left_agent.drvr.memory.mem[6],
+	    env.b_right_agent.drvr.memory.mem[2]), UVM_LOW)
+        endfunction
 
 		task run_phase(uvm_phase phase);
             apb_matmul_cfg_seq apb_cfg_seq;
             apb_matmul_poll_seq apb_poll_seq;
+            matmul_sequence a_top_agent_seq;
+            matmul_sequence a_bottom_agent_seq;
+            matmul_sequence b_left_agent_seq;
+            matmul_sequence b_right_agent_seq;
+            matmul_sequence c_top_agent_seq;
+            matmul_sequence c_bottom_agent_seq;
             super.run_phase(phase);
 			phase.raise_objection(.obj(this));
 				apb_cfg_seq = apb_matmul_cfg_seq::type_id::create(.name("apb_cfg_seq"), .contxt(get_full_name()));
@@ -138,6 +150,12 @@ class matmul_test extends uvm_test;
                 apb_poll_seq = apb_matmul_poll_seq::type_id::create(.name("apb_poll_seq"), .contxt(get_full_name()));
 
                 apb_cfg_seq.start(env.master_agent.m_sequencer);
+	    `uvm_info("MEM_INIT", $sformatf(
+	    "A_TOP[6]=%08h A_BOTTOM[2]=%08h B_LEFT[6]=%08h B_RIGHT[2]=%08h",
+	    env.a_top_agent.drvr.memory.mem[6],
+	    env.a_bottom_agent.drvr.memory.mem[2],
+	    env.b_left_agent.drvr.memory.mem[6],
+	    env.b_right_agent.drvr.memory.mem[2]), UVM_LOW)
                 fork
                     a_top_agent_seq.start(env.a_top_agent.seqr);
                     a_bottom_agent_seq.start(env.a_bottom_agent.seqr);
@@ -150,4 +168,4 @@ class matmul_test extends uvm_test;
                 check_results();
 			phase.drop_objection(.obj(this));
 		endtask: run_phase
-endclass: matmul_test
+endclass

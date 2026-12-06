@@ -21,6 +21,10 @@ class matmul_agent extends uvm_agent;
 		drvr = matmul_driver::type_id::create(.name("drvr"), .parent(this));
         drvr.mode = mode;
         drvr.memory = memory;
+	`uvm_info("MEM_HANDLE",
+	    $sformatf("[%s] memory=%p driver_memory=%p",
+            get_full_name(), memory, drvr.memory),
+	    UVM_LOW)
 	endfunction: build_phase
 
 	function void connect_phase(uvm_phase phase);

@@ -3,6 +3,7 @@ package matmul_pkg;
     `include "uvm_macros.svh"
 
     import apb_master_pkg::*;
+    import apb_common_pkg::*;
     `include "apb_matmul_seq.svh"
 
     // Matmul operating modes

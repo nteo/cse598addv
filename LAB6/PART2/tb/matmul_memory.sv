@@ -11,7 +11,7 @@ class matmul_memory extends uvm_object;
         mem[addr] = data;
     endfunction
 
-    function void randomize();
+    function void randomize_contents();
         bit [31:0] value;
 
         for (int unsigned addr = 0; addr < 1024; addr++) begin

@@ -52,17 +52,17 @@ module matrix_multiplication #(
     // Matrix A read interface
     output logic [AWIDTH-1:0] a_addr_top, a_addr_bottom,
     input logic [MAT_MUL_SIZE*DWIDTH-1:0] a_data_top, a_data_bottom,
-    output logic a_mem_access,
+    output logic a_top_mem_access, a_bottom_mem_access,
 
     // Matrix B read interface
     output logic [AWIDTH-1:0] b_addr_left, b_addr_right,
     input logic [MAT_MUL_SIZE*DWIDTH-1:0] b_data_left, b_data_right,
-    output logic b_mem_access,
+    output logic b_left_mem_access, b_right_mem_access,
 
     // Matrix C write interface
     output logic [AWIDTH-1:0] c_write_addr_top, c_write_addr_bottom,
     output logic [MAT_MUL_SIZE*DWIDTH-1:0] c_data_out_top, c_data_out_bottom,
-    output logic c_data_available
+    output logic c_top_data_available, c_bottom_data_available
     );
 
     //localparam int DATA_WIDTH = MAT_MUL_SIZE * DWIDTH;
@@ -122,7 +122,7 @@ module matrix_multiplication #(
                     // The internal core done pulse precedes output capture.
                     // Keep start asserted until c_data_available is observed.
                     start_mat_mul <= 1'b1;
-                    if (c_data_available) begin
+                    if (c_top_data_available || c_bottom_data_available) begin
                         state <= 4'b0011;
                         c_write_addr_top <= c_write_addr_top + address_stride_c_top;
                         c_write_addr_bottom <= c_write_addr_bottom + address_stride_c_bottom;
@@ -233,8 +233,9 @@ module matrix_multiplication #(
         .b_addr_left(b_addr_left), .b_addr_right(b_addr_right),
         .c_addr_top(c_addr_top), .c_addr_bottom(c_addr_bottom),
         .done_mat_mul(done_mat_mul), 
-        .a_mem_access(a_mem_access), .b_mem_access(b_mem_access),
-        .c_data_available(c_data_available),
+        .a_top_mem_access(a_top_mem_access), .a_bottom_mem_access(a_bottom_mem_access),
+	.b_left_mem_access(b_left_mem_access), .b_right_mem_access(b_right_mem_access),
+        .c_top_data_available(c_top_data_available), .c_bottom_data_available(c_bottom_data_available),
         .flags(flags)
     );
 

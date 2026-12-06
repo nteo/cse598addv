@@ -10,8 +10,6 @@ class matmul_env extends uvm_env;
     matmul_agent c_bottom_agent;
     matmul_mode_t mode;
 
-    virtual apb_if vif;
-
 	function new(string name, uvm_component parent);
 		super.new(name, parent);
 	endfunction: new
@@ -24,8 +22,6 @@ class matmul_env extends uvm_env;
         uvm_resource_db#(matmul_mode_t)::set(.scope("uvm_test_top.env.b_right_agent"), .name("mode"), .val(READ));
         uvm_resource_db#(matmul_mode_t)::set(.scope("uvm_test_top.env.c_top_agent"), .name("mode"), .val(WRITE));
         uvm_resource_db#(matmul_mode_t)::set(.scope("uvm_test_top.env.c_bottom_agent"), .name("mode"), .val(WRITE));
-        if (!uvm_config_db#(virtual apb_if)::get(null, "", "apb_vif", vif))
-            `uvm_fatal(get_full_name(), "No virtual interface specified for env")
 
         master_agent = apb_master_agent::type_id::create("master_agent", this);
         a_top_agent = matmul_agent::type_id::create(.name("a_top_agent"), .parent(this));
@@ -35,4 +31,4 @@ class matmul_env extends uvm_env;
         c_top_agent = matmul_agent::type_id::create(.name("c_top_agent"), .parent(this));
         c_bottom_agent = matmul_agent::type_id::create(.name("c_bottom_agent"), .parent(this));
 	endfunction: build_phase
-endclass: serialalu_env
+endclass

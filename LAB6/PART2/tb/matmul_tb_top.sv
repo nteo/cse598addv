@@ -1,12 +1,9 @@
 
-`include "matmul_pkg.sv"
-`include "apb_top.sv"
-`include "apb_if.sv"
-`include "matmul_mem_if.sv"
-
 module matmul_tb_top;
 
     import uvm_pkg::*;
+    import apb_master_pkg::*;
+    import matmul_pkg::*;
 
     logic clk;
     logic rstn;
@@ -14,6 +11,8 @@ module matmul_tb_top;
 
     // Interface instances
     apb_if apb_vif(clk, rstn);
+
+    apb_master_config cfg;
 
     matmul_mem_if a_top_mem_if(clk, rstn);
     matmul_mem_if a_bottom_mem_if(clk, rstn);
@@ -70,21 +69,30 @@ module matmul_tb_top;
 
         // Matrix A interfaces
         .a_addr_top(a_top_mem_if.addr),
-        .a_addr_bottom(a_bottom_mem_if.addr),
         .a_data_top(a_top_mem_if.data),
+	.a_top_mem_access(a_top_mem_if.enable),
+        
+	.a_addr_bottom(a_bottom_mem_if.addr),
         .a_data_bottom(a_bottom_mem_if.data),
+	.a_bottom_mem_access(a_bottom_mem_if.enable),
 
         // Matrix B interfaces
         .b_addr_left(b_left_mem_if.addr),
-        .b_addr_right(b_right_mem_if.addr),
         .b_data_left(b_left_mem_if.data),
+	.b_left_mem_access(b_left_mem_if.enable),
+        
+	.b_addr_right(b_right_mem_if.addr),
         .b_data_right(b_right_mem_if.data),
+	.b_right_mem_access(b_right_mem_if.enable),
 
         // Matrix C interfaces
         .c_addr_top(c_top_mem_if.addr),
-        .c_addr_bottom(c_bottom_mem_if.addr),
         .c_data_top(c_top_mem_if.data),
-        .c_data_bottom(c_bottom_mem_if.data)
+	.c_top_data_available(c_top_mem_if.enable),
+        
+	.c_addr_bottom(c_bottom_mem_if.addr),
+        .c_data_bottom(c_bottom_mem_if.data),
+	.c_bottom_data_available(c_bottom_mem_if.enable)
     );
 
     // Clock generation
@@ -107,47 +115,50 @@ module matmul_tb_top;
     // Pass virtual interfaces to UVM
     initial begin
         uvm_config_db#(virtual apb_if)::set(
-            null, "uvm_test_top.env", "apb_vif", apb_vif
+            null, "uvm_test_top.env.master_agent.*", "apb_vif", apb_vif
         );
 
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.a_top_agent.driver"),
+            .scope("uvm_test_top.env.a_top_agent.drvr"),
             .name("matmul_mem_if"),
             .val(a_top_mem_if)
         );
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.a_bottom_agent.driver"),
+            .scope("uvm_test_top.env.a_bottom_agent.drvr"),
             .name("matmul_mem_if"),
             .val(a_bottom_mem_if)
         );
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.b_left_agent.driver"),
+            .scope("uvm_test_top.env.b_left_agent.drvr"),
             .name("matmul_mem_if"),
             .val(b_left_mem_if)
         );
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.b_right_agent.driver"),
+            .scope("uvm_test_top.env.b_right_agent.drvr"),
             .name("matmul_mem_if"),
             .val(b_right_mem_if)
         );
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.c_top_agent.driver"),
+            .scope("uvm_test_top.env.c_top_agent.drvr"),
             .name("matmul_mem_if"),
             .val(c_top_mem_if)
         );
         uvm_resource_db#(virtual matmul_mem_if)::set(
-            .scope("uvm_test_top.env.c_bottom_agent.driver"),
+            .scope("uvm_test_top.env.c_bottom_agent.drvr"),
             .name("matmul_mem_if"),
             .val(c_bottom_mem_if)
         );
 
-        run_test();
+	cfg = apb_master_config::type_id::create("cfg");
+	cfg.is_active = UVM_ACTIVE;
+	uvm_config_db#(apb_master_config)::set(null, "uvm_test_top.env.master_agent", "apb_master_config", cfg);
+        run_test("matmul_test");
     end
 
     // Waveform dumping
     initial begin
-        $fsdbDumpfile("novas.fsdb");
-        $fsdbDumpvars(0, matmul_tb_top);
+        $dumpfile("waves.vcd");
+        $dumpvars(0, matmul_tb_top);
     end
 
 endmodule

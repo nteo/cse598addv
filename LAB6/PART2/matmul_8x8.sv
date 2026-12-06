@@ -38,9 +38,12 @@ module matmul_8x8 #(
     output logic [AWIDTH-1:0] c_addr_top,
     output logic [AWIDTH-1:0] c_addr_bottom,
     output logic done_mat_mul,
-    output logic a_mem_access,
-    output logic b_mem_access,
-    output logic c_data_available,
+    output logic a_top_mem_access,
+    output logic a_bottom_mem_access,
+    output logic b_left_mem_access,
+    output logic b_right_mem_access,
+    output logic c_top_data_available,
+    output logic c_bottom_data_available,
     output logic [4:0] flags
 );
 
@@ -211,9 +214,18 @@ matmul_4x4_systolic matmul_4x4_systolic_11(
 );
 
 assign done_mat_mul = done00 & done01 & done10 & done11;
-assign a_mem_access = a_access00 | a_access10; // assert an access if the left a matrices are accessed
-assign b_mem_access = b_access00 | b_access01; // assert an access if the top b matrices are accessed
-assign c_data_available = c_valid01 | c_valid11; // assert data available if the right c matrices are accessed
-assign flags = flag00 | flag01 | flag10 | flag11;
 
+// assert an access if the left a matrices are accessed
+assign a_top_mem_access = a_access00;
+assign a_bottom_mem_access = a_access10; 
+
+// assert an access if the top b matrices are accessed
+assign b_left_mem_access = b_access00;
+assign b_right_mem_access = b_access01; 
+
+// assert data available if the right c matrices are accessed
+assign c_top_data_available = c_valid01;
+assign c_bottom_data_available = c_valid11; 
+
+assign flags = flag00 | flag01 | flag10 | flag11;
 endmodule

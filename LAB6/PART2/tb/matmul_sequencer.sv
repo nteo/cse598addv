@@ -28,8 +28,8 @@ class matmul_sequence extends uvm_sequence#(matmul_transaction);
 	task body();
         forever begin
             tr = matmul_transaction::type_id::create("tr",,get_full_name());
-            start_item();
-            finish_item();
+            start_item(tr);
+            finish_item(tr);
         end
 	endtask: body
 endclass: matmul_sequence

@@ -22,26 +22,58 @@ class matmul_driver extends uvm_driver#(matmul_transaction);
 	endtask: run_phase
 
 	task get_and_drive();
+	matmul_transaction tr;
+
+        bit sampled_enable;
+        bit [9:0] sampled_addr;
+	bit [31:0] sampled_data;
+
         wait(vif.rstn === 1'b1);
-		matmul_transaction tr;
 		
         forever begin
-            @(posedge vif.enable);
-            tr = matmul_transaction::type_id::create("tr",,get_full_name());
+            @(posedge vif.clk);
+
+	    sampled_enable = vif.enable;
+	    sampled_addr = vif.addr;
+	    sampled_data = vif.data;
+
+	    if (sampled_enable === 1'b1) begin
+	    tr = matmul_transaction::type_id::create("tr",,get_full_name());
             seq_item_port.get_next_item(tr);
             if (mode == WRITE) begin
-                memory.mem[vif.addr] <= vif.data;
-                tr.data <= vif.data;
-                tr.addr <= vif.addr;
-                tr.dir <= WRITE;
+		`uvm_info("C_WRITE",
+	   	    $sformatf("[%s] enable=%b addr=%0d data=%08h",
+	            get_full_name(),
+	            sampled_enable,
+	            sampled_addr,
+	            sampled_data),
+		    UVM_NONE)
+                tr.data = sampled_data;
+                tr.addr = sampled_addr;
+                tr.dir = WRITE;
+		memory.mem[sampled_addr] = sampled_data;
             end
             else begin
-                vif.data <= memory.mem[vif.addr]; 
-                tr.data <= vif.data;
-                tr.addr <= vif.addr;
-                tr.dir <= READ;
+            	`uvm_info("CHECK CONTENTS",
+			$sformatf("[%s] addr=0x%0h memory=0x%08h",
+		        get_full_name(),
+		       	sampled_addr,
+	        	memory.mem[sampled_addr]),
+  			UVM_MEDIUM)
+                tr.data = memory.mem[sampled_addr];
+                tr.addr = sampled_addr;
+                tr.dir = READ;
+                vif.data <= tr.data; 
             end
+            `uvm_info("TRANSACTION",
+		$sformatf("[%s] addr=0x%0h data=0x%08h mode=%s",
+	        get_full_name(),
+	       	tr.addr,
+	        tr.data,
+	        (mode == WRITE) ? "WRITE" : "READ"),
+  		UVM_MEDIUM)
             seq_item_port.item_done();
+	    end
         end    
     endtask: get_and_drive
-endclass: serialalu_driver
+endclass: matmul_driver

@@ -18,9 +18,10 @@ class apb_matmul_base_seq extends uvm_sequence#(apb_master_seq_item);
 	task apb_write(bit [`ADDR_WIDTH-1:0] reg_addr, bit [`DATA_WIDTH-1:0] wdata);
 		apb_master_seq_item tr = apb_master_seq_item::type_id::create("wr_tr");
 		start_item(tr);
-		if (!tr.randomize() with { addr == reg_addr; data == wdata;
-		                           apb_tr == apb_master_seq_item::WRITE; })
-			`uvm_fatal(get_type_name(), "randomize failed")
+		tr.addr = reg_addr;
+		tr.data = wdata;
+		tr.apb_tr = apb_base_seq_item::WRITE;
+		tr.delay = 1;
 		tr.print();
 		finish_item(tr);
 		`uvm_info(get_type_name(), $sformatf("APB WRITE addr=0x%0h data=0x%0h", reg_addr, wdata), UVM_LOW)
@@ -29,8 +30,10 @@ class apb_matmul_base_seq extends uvm_sequence#(apb_master_seq_item);
 	task apb_read(bit [`ADDR_WIDTH-1:0] reg_addr, output logic [`DATA_WIDTH-1:0] rdata);
 		apb_master_seq_item tr = apb_master_seq_item::type_id::create("rd_tr");
 		start_item(tr);
-		if (!tr.randomize() with { addr == reg_addr; apb_tr == apb_master_seq_item::READ; })
-			`uvm_fatal(get_type_name(), "randomize failed")
+		tr.addr = reg_addr;
+		tr.data = rdata;
+		tr.apb_tr = apb_base_seq_item::READ;
+		tr.delay = 1;
 		tr.print();
 		finish_item(tr);                  // driver fills tr.data from PRDATA
 		rdata = tr.data;
